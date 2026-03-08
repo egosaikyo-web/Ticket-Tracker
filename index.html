@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airline Ticket Tracker</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/supabase.min.js"></script>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f4f8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px;
+}
+
+h1 { color: #1a202c; }
+
+input {
+  padding: 8px 12px;
+  margin-right: 10px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+}
+
+button {
+  padding: 8px 16px;
+  background-color: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: #1666c1;
+}
+
+.ticket {
+  background-color: white;
+  border-radius: 10px;
+  width: 350px;
+  padding: 20px;
+  margin-top: 20px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  display: none;
+  position: relative;
+}
+
+.ticket::before, .ticket::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #f4f4f8;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.ticket::before { left: -10px; }
+.ticket::after { right: -10px; }
+
+.ticket h2 {
+  margin-top: 0;
+  color: #1a202c;
+  text-align: center;
+}
+
+.ticket-row {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0;
+}
+
+.label {
+  color: #555;
+  font-weight: 600;
+}
+
+.value {
+  color: #1a202c;
+  font-weight: 500;
+}
+</style>
+</head>
+<body>
+
+<h1>Airline Ticket Tracker</h1>
+
+<div>
+  <input type="text" id="pnrInput" placeholder="Enter PNR (e.g., K7P3LX)">
+  <button onclick="checkTicket()">Check Ticket</button>
+</div>
+
+<div class="ticket" id="ticketDisplay">
+  <h2>Boarding Pass</h2>
+  <div class="ticket-row"><span class="label">PNR:</span> <span class="value" id="ticketPNR"></span></div>
+  <div class="ticket-row"><span class="label">Passenger:</span> <span class="value" id="ticketPassenger"></span></div>
+  <div class="ticket-row"><span class="label">Flight:</span> <span class="value" id="ticketFlight"></span></div>
+  <div class="ticket-row"><span class="label">Route:</span> <span class="value" id="ticketRoute"></span></div>
+  <div class="ticket-row"><span class="label">Seat:</span> <span class="value" id="ticketSeat"></span></div>
+  <div class="ticket-row"><span class="label">Departure:</span> <span class="value" id="ticketDate"></span></div>
+  <div class="ticket-row"><span class="label">Airline:</span> <span class="value" id="ticketAirline"></span></div>
+  <div class="ticket-row"><span class="label">Status:</span> <span class="value" id="ticketStatus"></span></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://lccjadqfcbtjgbliqpey.supabase.co"; // Replace with your Supabase project URL
+const SUPABASE_KEY = "sb_publishable_unPmdzUAvxQH5JBEQt2MaQ_1ilTEcv0"; // Replace with your anon key
+const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function checkTicket() {
+  const pnr = document.getElementById("pnrInput").value.trim().toUpperCase();
+  if(!pnr) return alert("Please enter a PNR.");
+
+  const { data, error } = await supabase.from("tickets").select("*").eq("pnr", pnr).single();
+
+  if(error || !data){
+    alert("Ticket not found!");
+    document.getElementById("ticketDisplay").style.display = "none";
+    return;
+  }
+
+  document.getElementById("ticketPNR").textContent = data.pnr;
+  document.getElementById("ticketPassenger").textContent = data.passenger_name;
+  document.getElementById("ticketFlight").textContent = data.flight_number;
+  document.getElementById("ticketRoute").textContent = ${data.from_city} → ${data.to_city};
+  document.getElementById("ticketSeat").textContent = data.seat;
+  document.getElementById("ticketDate").textContent = data.departure_date;
+  document.getElementById("ticketAirline").textContent = data.airline;
+  document.getElementById("ticketStatus").textContent = data.status;
+
+  document.getElementById("ticketDisplay").style.display = "block";
+}
+</script>
+
+</body>
+</html>
